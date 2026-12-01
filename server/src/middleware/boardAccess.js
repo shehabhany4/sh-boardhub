@@ -16,7 +16,8 @@ export const requireBoardAccess = async (req, res, next) => {
   );
   if (!member) throw new ApiError(403, 'You do not have access to this board');
 
-  req.board = board;
+    req.board = board;
+  req.workspace = workspace;
   req.memberRole = member.role;
   next();
 };

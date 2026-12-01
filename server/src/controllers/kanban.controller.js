@@ -78,11 +78,19 @@ export const createCard = async (req, res) => {
 };
 
 export const updateCard = async (req, res) => {
+  // نتأكد إن كل المعيّنين أعضاء في الـ workspace
+  if (req.body.assignees) {
+    const memberIds = req.workspace.members.map((m) => m.user.toString());
+    const allValid = req.body.assignees.every((id) => memberIds.includes(id));
+    if (!allValid) throw new ApiError(400, 'Assignees must be workspace members');
+  }
+
   const card = await Card.findOneAndUpdate(
     { _id: req.params.cardId, board: req.board._id },
     req.body,
     { new: true }
-  );
+  ).populate('assignees', 'name email');
+
   if (!card) throw new ApiError(404, 'Card not found');
   res.json({ card });
 };

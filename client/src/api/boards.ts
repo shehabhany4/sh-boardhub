@@ -29,3 +29,15 @@ export const moveCardRequest = (
   cardId: string,
   data: { listId: string; prevCardId: string | null; nextCardId: string | null }
 ) => api.patch<{ card: Card }>(`/boards/${boardId}/cards/${cardId}/move`, data).then((r) => r.data.card);
+
+export const updateCardRequest = (
+  boardId: string,
+  cardId: string,
+  data: Partial<{
+    title: string;
+    description: string;
+    priority: 'low' | 'medium' | 'high';
+    dueDate: string | null;
+    assignees: string[];
+  }>
+) => api.patch<{ card: Card }>(`/boards/${boardId}/cards/${cardId}`, data).then((r) => r.data.card);

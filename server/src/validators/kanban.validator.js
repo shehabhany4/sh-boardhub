@@ -9,6 +9,7 @@ export const cardSchema = z.object({
   description: z.string().max(2000).optional(),
   priority: z.enum(['low', 'medium', 'high']).optional(),
   dueDate: z.string().datetime().nullable().optional(),
+  assignees: z.array(z.string().length(24)).max(20).optional(),
 });
 
 export const moveCardSchema = z.object({

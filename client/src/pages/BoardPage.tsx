@@ -3,17 +3,19 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Plus, Trash2, X } from 'lucide-react';
 import {
   createCardRequest,
   createListRequest,
-  deleteCardRequest,
   deleteListRequest,
   getBoardRequest,
   moveCardRequest,
   type BoardData,
 } from '@/api/boards';
+import { getWorkspaceRequest } from '@/api/workspaces';
 import { getErrorMessage } from '@/api/client';
+import { CardModal } from '@/components/CardModal';
+import { Avatar } from '@/components/ui/Avatar';
 import type { Card } from '@/types';
 
 const priorityColor: Record<Card['priority'], string> = {
@@ -28,11 +30,21 @@ export default function BoardPage() {
   const key = ['board', boardId];
   const [newList, setNewList] = useState('');
   const [addingList, setAddingList] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: key,
     queryFn: () => getBoardRequest(boardId),
   });
+
+  const workspaceId = data?.board.workspace;
+  const { data: wsData } = useQuery({
+    queryKey: ['workspace', workspaceId],
+    queryFn: () => getWorkspaceRequest(workspaceId!),
+    enabled: !!workspaceId,
+  });
+
+  const selectedCard = data?.cards.find((c) => c._id === selectedId) ?? null;
 
   const refresh = () => qc.invalidateQueries({ queryKey: key });
 
@@ -59,15 +71,15 @@ export default function BoardPage() {
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
-  const deleteCard = useMutation({
-    mutationFn: (cardId: string) => deleteCardRequest(boardId, cardId),
-    onSuccess: refresh,
-    onError: (e) => toast.error(getErrorMessage(e)),
-  });
-
   // ---------- Optimistic move ----------
   const moveCard = useMutation({
-    mutationFn: (v: { cardId: string; listId: string; prevCardId: string | null; nextCardId: string | null; position: number }) =>
+    mutationFn: (v: {
+      cardId: string;
+      listId: string;
+      prevCardId: string | null;
+      nextCardId: string | null;
+      position: number;
+    }) =>
       moveCardRequest(boardId, v.cardId, {
         listId: v.listId,
         prevCardId: v.prevCardId,
@@ -131,6 +143,9 @@ export default function BoardPage() {
   if (isLoading) return <div className="h-64 animate-pulse rounded-2xl bg-white/5" />;
   if (isError || !data) return <p className="text-red-400">Board not found or no access.</p>;
 
+  const isOverdue = (iso: string | null) =>
+    !!iso && new Date(iso) < new Date(new Date().toDateString());
+
   return (
     <div>
       <Link
@@ -174,22 +189,42 @@ export default function BoardPage() {
                             ref={p.innerRef}
                             {...p.draggableProps}
                             {...p.dragHandleProps}
-                            className={`group rounded-xl border bg-slate-900 p-3 text-sm text-slate-200 ${
+                            onClick={() => setSelectedId(card._id)}
+                            className={`group cursor-pointer rounded-xl border bg-slate-900 p-3 text-sm text-slate-200 ${
                               s.isDragging
                                 ? 'border-indigo-400 shadow-xl shadow-indigo-500/20'
                                 : 'border-white/10 hover:border-white/25'
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="font-medium">{card.title}</p>
-                              <button
-                                onClick={() => deleteCard.mutate(card._id)}
-                                className="text-slate-600 opacity-0 transition hover:text-red-400 group-hover:opacity-100"
-                              >
-                                <X className="h-4 w-4" />
-                              </button>
+                            <p className="font-medium">{card.title}</p>
+
+                            <div className="mt-2.5 flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={`h-1.5 w-8 rounded-full ${priorityColor[card.priority]}`} />
+                                {card.dueDate && (
+                                  <span
+                                    className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs ${
+                                      isOverdue(card.dueDate)
+                                        ? 'bg-red-500/15 text-red-400'
+                                        : 'bg-white/5 text-slate-400'
+                                    }`}
+                                  >
+                                    <Calendar className="h-3 w-3" />
+                                    {new Date(card.dueDate).toLocaleDateString(undefined, {
+                                      month: 'short',
+                                      day: 'numeric',
+                                    })}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex -space-x-1.5">
+                                {card.assignees.slice(0, 3).map((a) => (
+                                  <div key={a._id} className="rounded-full ring-2 ring-slate-900" title={a.name}>
+                                    <Avatar name={a.name} size={22} />
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                            <span className={`mt-2 inline-block h-1.5 w-8 rounded-full ${priorityColor[card.priority]}`} />
                           </div>
                         )}
                       </Draggable>
@@ -221,7 +256,9 @@ export default function BoardPage() {
                   className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
                 />
                 <div className="mt-2 flex gap-2">
-                  <button className="rounded-lg bg-brand-gradient px-3 py-1.5 text-sm font-semibold text-white">Add list</button>
+                  <button className="rounded-lg bg-brand-gradient px-3 py-1.5 text-sm font-semibold text-white">
+                    Add list
+                  </button>
                   <button type="button" onClick={() => setAddingList(false)} className="px-2 text-slate-400 hover:text-white">
                     <X className="h-4 w-4" />
                   </button>
@@ -238,6 +275,13 @@ export default function BoardPage() {
           </div>
         </div>
       </DragDropContext>
+
+      <CardModal
+        card={selectedCard}
+        boardId={boardId}
+        members={wsData?.workspace.members ?? []}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   );
 }
