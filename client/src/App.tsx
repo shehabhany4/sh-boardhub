@@ -4,6 +4,8 @@ import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
 import { AppLayout } from '@/components/AppLayout';
+import WorkspacePage from '@/pages/WorkspacePage';
+import BoardPage from '@/pages/BoardPage';
 
 export default function App() {
   return (
@@ -17,6 +19,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
   <Route element={<AppLayout />}>
     <Route path="/" element={<DashboardPage />} />
+    <Route path="/w/:workspaceId" element={<WorkspacePage />} />
+<Route path="/b/:boardId" element={<BoardPage />} />
   </Route>
 </Route>
 

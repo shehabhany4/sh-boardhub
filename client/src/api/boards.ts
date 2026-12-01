@@ -1,0 +1,31 @@
+import { api } from './client';
+import type { Board, List, Card } from '@/types';
+
+export interface BoardData {
+  board: Board;
+  lists: List[];
+  cards: Card[];
+}
+
+export const getBoardRequest = (id: string) =>
+  api.get<BoardData>(`/boards/${id}`).then((r) => r.data);
+
+export const createListRequest = (boardId: string, title: string) =>
+  api.post<{ list: List }>(`/boards/${boardId}/lists`, { title }).then((r) => r.data.list);
+
+export const deleteListRequest = (boardId: string, listId: string) =>
+  api.delete(`/boards/${boardId}/lists/${listId}`).then((r) => r.data);
+
+export const createCardRequest = (boardId: string, listId: string, title: string) =>
+  api
+    .post<{ card: Card }>(`/boards/${boardId}/lists/${listId}/cards`, { title })
+    .then((r) => r.data.card);
+
+export const deleteCardRequest = (boardId: string, cardId: string) =>
+  api.delete(`/boards/${boardId}/cards/${cardId}`).then((r) => r.data);
+
+export const moveCardRequest = (
+  boardId: string,
+  cardId: string,
+  data: { listId: string; prevCardId: string | null; nextCardId: string | null }
+) => api.patch<{ card: Card }>(`/boards/${boardId}/cards/${cardId}/move`, data).then((r) => r.data.card);

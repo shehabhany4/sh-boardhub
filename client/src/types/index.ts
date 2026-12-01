@@ -20,3 +20,38 @@ export interface Workspace {
   members: WorkspaceMember[];
   createdAt: string;
 }
+export interface PopulatedMember {
+  user: { _id: string; name: string; email: string };
+  role: 'owner' | 'member';
+}
+
+export interface WorkspaceDetails extends Omit<Workspace, 'members'> {
+  members: PopulatedMember[];
+}
+
+export interface Board {
+  _id: string;
+  title: string;
+  workspace: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface List {
+  _id: string;
+  title: string;
+  board: string;
+  position: number;
+}
+
+export interface Card {
+  _id: string;
+  title: string;
+  description: string;
+  list: string;
+  board: string;
+  position: number;
+  priority: 'low' | 'medium' | 'high';
+  dueDate: string | null;
+  assignees: { _id: string; name: string; email: string }[];
+}
