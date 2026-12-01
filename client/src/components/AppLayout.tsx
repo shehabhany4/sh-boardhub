@@ -3,9 +3,15 @@ import { LogOut } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/store/authStore';
+import { disconnectSocket } from '@/lib/socket';
 
 export function AppLayout() {
   const { user, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    disconnectSocket();
+    logout();
+  };
 
   return (
     <div className="min-h-screen">
@@ -24,7 +30,7 @@ export function AppLayout() {
               </div>
             </div>
             <button
-              onClick={logout}
+              onClick={handleLogout}
               title="Logout"
               className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
             >

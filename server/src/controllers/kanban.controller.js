@@ -1,6 +1,7 @@
 import List from '../models/List.js';
 import Card from '../models/Card.js';
 import { ApiError } from '../utils/ApiError.js';
+import { emitBoardUpdate } from '../socket.js';
 
 const GAP = 1000;
 
@@ -30,6 +31,7 @@ export const getBoardData = async (req, res) => {
 export const createList = async (req, res) => {
   const position = await calcPosition(List, null, null, { board: req.board._id });
   const list = await List.create({ title: req.body.title, board: req.board._id, position });
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.status(201).json({ list });
 };
 
@@ -40,6 +42,7 @@ export const updateList = async (req, res) => {
     { new: true }
   );
   if (!list) throw new ApiError(404, 'List not found');
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ list });
 };
 
@@ -52,6 +55,7 @@ export const moveList = async (req, res) => {
     { new: true }
   );
   if (!list) throw new ApiError(404, 'List not found');
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ list });
 };
 
@@ -59,6 +63,7 @@ export const deleteList = async (req, res) => {
   const list = await List.findOneAndDelete({ _id: req.params.listId, board: req.board._id });
   if (!list) throw new ApiError(404, 'List not found');
   await Card.deleteMany({ list: list._id });
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ message: 'List deleted' });
 };
 
@@ -74,6 +79,7 @@ export const createCard = async (req, res) => {
     board: req.board._id,
     position,
   });
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.status(201).json({ card });
 };
 
@@ -92,6 +98,7 @@ export const updateCard = async (req, res) => {
   ).populate('assignees', 'name email');
 
   if (!card) throw new ApiError(404, 'Card not found');
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ card });
 };
 
@@ -108,11 +115,13 @@ export const moveCard = async (req, res) => {
     { new: true }
   );
   if (!card) throw new ApiError(404, 'Card not found');
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ card });
 };
 
 export const deleteCard = async (req, res) => {
   const card = await Card.findOneAndDelete({ _id: req.params.cardId, board: req.board._id });
   if (!card) throw new ApiError(404, 'Card not found');
+  emitBoardUpdate(req.board._id.toString(), 'board:updated', req.headers['x-socket-id']);
   res.json({ message: 'Card deleted' });
 };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
@@ -16,6 +16,7 @@ import { getWorkspaceRequest } from '@/api/workspaces';
 import { getErrorMessage } from '@/api/client';
 import { CardModal } from '@/components/CardModal';
 import { Avatar } from '@/components/ui/Avatar';
+import { getSocket } from '@/lib/socket';
 import type { Card } from '@/types';
 
 const priorityColor: Record<Card['priority'], string> = {
@@ -47,6 +48,23 @@ export default function BoardPage() {
   const selectedCard = data?.cards.find((c) => c._id === selectedId) ?? null;
 
   const refresh = () => qc.invalidateQueries({ queryKey: key });
+
+  // ---------- Real-time (Socket.io) ----------
+  useEffect(() => {
+    const socket = getSocket();
+    const join = () => socket.emit('board:join', boardId);
+    const onUpdated = () => qc.invalidateQueries({ queryKey: ['board', boardId] });
+
+    join(); // أول دخول
+    socket.on('connect', join); // لو الاتصال انقطع ورجع
+    socket.on('board:updated', onUpdated);
+
+    return () => {
+      socket.emit('board:leave', boardId);
+      socket.off('connect', join);
+      socket.off('board:updated', onUpdated);
+    };
+  }, [boardId, qc]);
 
   const createList = useMutation({
     mutationFn: (title: string) => createListRequest(boardId, title),
