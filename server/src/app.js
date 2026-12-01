@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import authRoutes from './routes/auth.routes.js';
 import { notFound, errorHandler } from './middleware/error.js';
+import workspaceRoutes from './routes/workspace.routes.js';
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(morgan('dev'));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
