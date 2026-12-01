@@ -3,6 +3,7 @@ import { ProtectedRoute, GuestRoute } from '@/components/ProtectedRoute';
 import LoginPage from '@/pages/LoginPage';
 import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
+import { AppLayout } from '@/components/AppLayout';
 
 export default function App() {
   return (
@@ -14,8 +15,10 @@ export default function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<DashboardPage />} />
-        </Route>
+  <Route element={<AppLayout />}>
+    <Route path="/" element={<DashboardPage />} />
+  </Route>
+</Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

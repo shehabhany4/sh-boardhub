@@ -9,6 +9,7 @@ import { getErrorMessage } from '@/api/client';
 import { useAuthStore } from '@/store/authStore';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { AuthLayout } from '@/components/AuthLayout';
 
 const schema = z.object({
   email: z.string().email('Invalid email'),
@@ -36,33 +37,25 @@ export default function LoginPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 px-4">
-      <form
-        onSubmit={handleSubmit((data) => mutation.mutate(data))}
-        className="w-full max-w-sm space-y-4 rounded-2xl bg-slate-800/50 p-8 border border-slate-700"
-      >
-        <h1 className="text-2xl font-bold text-white">Sign in to SH-BoardHub</h1>
+    return (
+    <AuthLayout>
+      <h1 className="text-3xl font-bold text-white">Welcome back</h1>
+      <p className="mt-1 mb-8 text-slate-400">Sign in to continue to your workspaces.</p>
 
-        <Input label="Email" type="email" {...register('email')} error={errors.email?.message} />
-        <Input
-          label="Password"
-          type="password"
-          {...register('password')}
-          error={errors.password?.message}
-        />
-
-        <Button type="submit" loading={mutation.isPending}>
+      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+        <Input label="Email" type="email" placeholder="you@company.com" {...register('email')} error={errors.email?.message} />
+        <Input label="Password" type="password" placeholder="••••••••" {...register('password')} error={errors.password?.message} />
+        <Button type="submit" loading={mutation.isPending} className="w-full">
           Sign in
         </Button>
-
-        <p className="text-sm text-slate-400 text-center">
-          No account?{' '}
-          <Link to="/register" className="text-indigo-400 hover:underline">
-            Register
-          </Link>
-        </p>
       </form>
-    </div>
+
+      <p className="mt-6 text-center text-sm text-slate-400">
+        No account?{' '}
+        <Link to="/register" className="font-semibold text-indigo-400 hover:underline">
+          Register
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
