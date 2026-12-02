@@ -13,6 +13,7 @@ import * as k from '../controllers/kanban.controller.js';
 const router = Router();
 router.use(protect);
 
+router.get('/:boardId/activity', requireBoardAccess, k.getActivity);
 router.get('/:boardId', requireBoardAccess, k.getBoardData);
 
 // Lists

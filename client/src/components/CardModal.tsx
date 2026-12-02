@@ -58,6 +58,7 @@ export function CardModal({ card, boardId, members, onClose }: Props) {
       qc.setQueryData<BoardData>(key, (old) =>
         old ? { ...old, cards: old.cards.map((c) => (c._id === updated._id ? updated : c)) } : old
       );
+      qc.invalidateQueries({ queryKey: ['activity', boardId] });
       toast.success('Card updated');
       onClose();
     },
@@ -68,6 +69,7 @@ export function CardModal({ card, boardId, members, onClose }: Props) {
     mutationFn: () => deleteCardRequest(boardId, card!._id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: ['activity', boardId] });
       toast.success('Card deleted');
       onClose();
     },

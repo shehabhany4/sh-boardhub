@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Calendar, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Calendar, History, Plus, Trash2, X } from 'lucide-react';
 import {
   createCardRequest,
   createListRequest,
@@ -14,6 +14,7 @@ import {
 } from '@/api/boards';
 import { getWorkspaceRequest } from '@/api/workspaces';
 import { getErrorMessage } from '@/api/client';
+import { ActivityDrawer } from '@/components/ActivityDrawer';
 import { BoardFilters } from '@/components/BoardFilters';
 import { CardModal } from '@/components/CardModal';
 import { Avatar } from '@/components/ui/Avatar';
@@ -35,6 +36,7 @@ export default function BoardPage() {
   const [newList, setNewList] = useState('');
   const [addingList, setAddingList] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activityOpen, setActivityOpen] = useState(false);
   const { filters, update, clear, activeCount, matches } = useCardFilters();
 
   const { data, isLoading, isError } = useQuery({
@@ -51,13 +53,19 @@ export default function BoardPage() {
 
   const selectedCard = data?.cards.find((c) => c._id === selectedId) ?? null;
 
-  const refresh = () => qc.invalidateQueries({ queryKey: key });
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: ['activity', boardId] });
+  };
 
   // ---------- Real-time (Socket.io) ----------
   useEffect(() => {
     const socket = getSocket();
     const join = () => socket.emit('board:join', boardId);
-    const onUpdated = () => qc.invalidateQueries({ queryKey: ['board', boardId] });
+    const onUpdated = () => {
+      qc.invalidateQueries({ queryKey: ['board', boardId] });
+      qc.invalidateQueries({ queryKey: ['activity', boardId] });
+    };
 
     join();
     socket.on('connect', join);
@@ -187,7 +195,16 @@ export default function BoardPage() {
       >
         <ArrowLeft className="h-4 w-4" /> Back to workspace
       </Link>
-      <h1 className="mb-6 text-3xl font-extrabold text-white">{data.board.title}</h1>
+
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-extrabold text-white">{data.board.title}</h1>
+        <button
+          onClick={() => setActivityOpen(true)}
+          className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5"
+        >
+          <History className="h-4 w-4" /> Activity
+        </button>
+      </div>
 
       <BoardFilters
         filters={filters}
@@ -336,6 +353,8 @@ export default function BoardPage() {
         members={wsData?.workspace.members ?? []}
         onClose={() => setSelectedId(null)}
       />
+
+      <ActivityDrawer boardId={boardId} open={activityOpen} onClose={() => setActivityOpen(false)} />
     </div>
   );
 }

@@ -41,3 +41,12 @@ export const updateCardRequest = (
     assignees: string[];
   }>
 ) => api.patch<{ card: Card }>(`/boards/${boardId}/cards/${cardId}`, data).then((r) => r.data.card);
+
+import type { Activity } from '@/types';
+
+export const getActivityRequest = (boardId: string, before?: string) =>
+  api
+    .get<{ activities: Activity[]; nextCursor: string | null }>(`/boards/${boardId}/activity`, {
+      params: { before, limit: 20 },
+    })
+    .then((r) => r.data);

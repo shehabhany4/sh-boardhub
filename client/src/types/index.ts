@@ -55,3 +55,12 @@ export interface Card {
   dueDate: string | null;
   assignees: { _id: string; name: string; email: string }[];
 }
+export interface Activity {
+  _id: string;
+  action:
+    | 'list.created' | 'list.renamed' | 'list.deleted'
+    | 'card.created' | 'card.updated' | 'card.moved' | 'card.deleted';
+  meta: { title?: string; list?: string; from?: string; to?: string };
+  user: { _id: string; name: string } | null;
+  createdAt: string;
+}
