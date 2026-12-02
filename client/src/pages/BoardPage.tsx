@@ -14,8 +14,11 @@ import {
 } from '@/api/boards';
 import { getWorkspaceRequest } from '@/api/workspaces';
 import { getErrorMessage } from '@/api/client';
+import { BoardFilters } from '@/components/BoardFilters';
 import { CardModal } from '@/components/CardModal';
 import { Avatar } from '@/components/ui/Avatar';
+import { useCardFilters } from '@/hooks/useCardFilters';
+import { isOverdue } from '@/lib/date';
 import { getSocket } from '@/lib/socket';
 import type { Card } from '@/types';
 
@@ -32,6 +35,7 @@ export default function BoardPage() {
   const [newList, setNewList] = useState('');
   const [addingList, setAddingList] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { filters, update, clear, activeCount, matches } = useCardFilters();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: key,
@@ -55,8 +59,8 @@ export default function BoardPage() {
     const join = () => socket.emit('board:join', boardId);
     const onUpdated = () => qc.invalidateQueries({ queryKey: ['board', boardId] });
 
-    join(); // أول دخول
-    socket.on('connect', join); // لو الاتصال انقطع ورجع
+    join();
+    socket.on('connect', join);
     socket.on('board:updated', onUpdated);
 
     return () => {
@@ -125,20 +129,32 @@ export default function BoardPage() {
     onSettled: refresh,
   });
 
+  // كل الكروت في العمود (من غير فلترة) / الكروت الظاهرة بس
   const cardsOf = (listId: string) =>
     (data?.cards ?? []).filter((c) => c.list === listId).sort((a, b) => a.position - b.position);
+  const visibleCardsOf = (listId: string) => cardsOf(listId).filter(matches);
 
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId } = result;
     if (!destination) return;
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
 
-    // الكروت في العمود الهدف من غير الكارت اللي بنسحبه
-    const target = cardsOf(destination.droppableId).filter((c) => c._id !== draggableId);
-    const prev = target[destination.index - 1] ?? null;
-    const next = target[destination.index] ?? null;
+    // destination.index بيتحسب على الكروت الظاهرة بس، فبنترجمه للقايمة الكاملة
+    const visible = visibleCardsOf(destination.droppableId).filter((c) => c._id !== draggableId);
+    const full = cardsOf(destination.droppableId).filter((c) => c._id !== draggableId);
 
-    // نفس معادلة الباك إند عشان الشاشة تطابق النتيجة
+    const anchor = visible[destination.index - 1] ?? null; // آخر كارت ظاهر قبل مكان الإفلات
+    let prev: Card | null = null;
+    let next: Card | null = null;
+    if (anchor) {
+      const i = full.findIndex((c) => c._id === anchor._id);
+      prev = full[i];
+      next = full[i + 1] ?? null; // الجار الحقيقي حتى لو مخفي
+    } else {
+      next = full[0] ?? null;
+    }
+
+    // نفس معادلة الباك إند
     const GAP = 1000;
     const position =
       prev && next
@@ -161,8 +177,7 @@ export default function BoardPage() {
   if (isLoading) return <div className="h-64 animate-pulse rounded-2xl bg-white/5" />;
   if (isError || !data) return <p className="text-red-400">Board not found or no access.</p>;
 
-  const isOverdue = (iso: string | null) =>
-    !!iso && new Date(iso) < new Date(new Date().toDateString());
+  const shownCount = data.cards.filter(matches).length;
 
   return (
     <div>
@@ -174,87 +189,108 @@ export default function BoardPage() {
       </Link>
       <h1 className="mb-6 text-3xl font-extrabold text-white">{data.board.title}</h1>
 
+      <BoardFilters
+        filters={filters}
+        members={wsData?.workspace.members ?? []}
+        activeCount={activeCount}
+        shown={shownCount}
+        total={data.cards.length}
+        onChange={update}
+        onClear={clear}
+      />
+
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="flex items-start gap-4 overflow-x-auto pb-6">
-          {data.lists.map((list) => (
-            <div key={list._id} className="w-72 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-              <div className="mb-3 flex items-center justify-between px-1">
-                <h3 className="text-sm font-bold text-white">
-                  {list.title}{' '}
-                  <span className="ml-1 text-xs font-medium text-slate-500">{cardsOf(list._id).length}</span>
-                </h3>
-                <button
-                  onClick={() => confirm(`Delete list "${list.title}" and its cards?`) && deleteList.mutate(list._id)}
-                  className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
+          {data.lists.map((list) => {
+            const visible = visibleCardsOf(list._id);
+            const total = cardsOf(list._id).length;
 
-              <Droppable droppableId={list._id}>
-                {(provided, snapshot) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    className={`min-h-10 space-y-2 rounded-xl transition ${
-                      snapshot.isDraggingOver ? 'bg-indigo-500/10' : ''
-                    }`}
+            return (
+              <div key={list._id} className="w-72 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                <div className="mb-3 flex items-center justify-between px-1">
+                  <h3 className="text-sm font-bold text-white">
+                    {list.title}{' '}
+                    <span className="ml-1 text-xs font-medium text-slate-500">
+                      {activeCount > 0 ? `${visible.length}/${total}` : total}
+                    </span>
+                  </h3>
+                  <button
+                    onClick={() => confirm(`Delete list "${list.title}" and its cards?`) && deleteList.mutate(list._id)}
+                    className="rounded p-1 text-slate-500 hover:bg-red-500/10 hover:text-red-400"
                   >
-                    {cardsOf(list._id).map((card, index) => (
-                      <Draggable key={card._id} draggableId={card._id} index={index}>
-                        {(p, s) => (
-                          <div
-                            ref={p.innerRef}
-                            {...p.draggableProps}
-                            {...p.dragHandleProps}
-                            onClick={() => setSelectedId(card._id)}
-                            className={`group cursor-pointer rounded-xl border bg-slate-900 p-3 text-sm text-slate-200 ${
-                              s.isDragging
-                                ? 'border-indigo-400 shadow-xl shadow-indigo-500/20'
-                                : 'border-white/10 hover:border-white/25'
-                            }`}
-                          >
-                            <p className="font-medium">{card.title}</p>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
 
-                            <div className="mt-2.5 flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className={`h-1.5 w-8 rounded-full ${priorityColor[card.priority]}`} />
-                                {card.dueDate && (
-                                  <span
-                                    className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs ${
-                                      isOverdue(card.dueDate)
-                                        ? 'bg-red-500/15 text-red-400'
-                                        : 'bg-white/5 text-slate-400'
-                                    }`}
-                                  >
-                                    <Calendar className="h-3 w-3" />
-                                    {new Date(card.dueDate).toLocaleDateString(undefined, {
-                                      month: 'short',
-                                      day: 'numeric',
-                                    })}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex -space-x-1.5">
-                                {card.assignees.slice(0, 3).map((a) => (
-                                  <div key={a._id} className="rounded-full ring-2 ring-slate-900" title={a.name}>
-                                    <Avatar name={a.name} size={22} />
-                                  </div>
-                                ))}
+                <Droppable droppableId={list._id}>
+                  {(provided, snapshot) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className={`min-h-10 space-y-2 rounded-xl transition ${
+                        snapshot.isDraggingOver ? 'bg-indigo-500/10' : ''
+                      }`}
+                    >
+                      {visible.map((card, index) => (
+                        <Draggable key={card._id} draggableId={card._id} index={index}>
+                          {(p, s) => (
+                            <div
+                              ref={p.innerRef}
+                              {...p.draggableProps}
+                              {...p.dragHandleProps}
+                              onClick={() => setSelectedId(card._id)}
+                              className={`group cursor-pointer rounded-xl border bg-slate-900 p-3 text-sm text-slate-200 ${
+                                s.isDragging
+                                  ? 'border-indigo-400 shadow-xl shadow-indigo-500/20'
+                                  : 'border-white/10 hover:border-white/25'
+                              }`}
+                            >
+                              <p className="font-medium">{card.title}</p>
+
+                              <div className="mt-2.5 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <span className={`h-1.5 w-8 rounded-full ${priorityColor[card.priority]}`} />
+                                  {card.dueDate && (
+                                    <span
+                                      className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs ${
+                                        isOverdue(card.dueDate)
+                                          ? 'bg-red-500/15 text-red-400'
+                                          : 'bg-white/5 text-slate-400'
+                                      }`}
+                                    >
+                                      <Calendar className="h-3 w-3" />
+                                      {new Date(card.dueDate).toLocaleDateString(undefined, {
+                                        month: 'short',
+                                        day: 'numeric',
+                                      })}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex -space-x-1.5">
+                                  {card.assignees.slice(0, 3).map((a) => (
+                                    <div key={a._id} className="rounded-full ring-2 ring-slate-900" title={a.name}>
+                                      <Avatar name={a.name} size={22} />
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
 
-              <AddCard onAdd={(title) => createCard.mutate({ listId: list._id, title })} />
-            </div>
-          ))}
+                      {activeCount > 0 && visible.length === 0 && total > 0 && (
+                        <p className="px-2 py-3 text-center text-xs text-slate-600">No matching cards</p>
+                      )}
+                    </div>
+                  )}
+                </Droppable>
+
+                <AddCard onAdd={(title) => createCard.mutate({ listId: list._id, title })} />
+              </div>
+            );
+          })}
 
           {/* Add list */}
           <div className="w-72 shrink-0">
