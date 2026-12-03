@@ -10,11 +10,13 @@ import {
 } from '../validators/kanban.validator.js';
 import * as k from '../controllers/kanban.controller.js';
 
+
 const router = Router();
 router.use(protect);
 
 router.get('/:boardId/activity', requireBoardAccess, k.getActivity);
 router.get('/:boardId', requireBoardAccess, k.getBoardData);
+router.get('/:boardId/stats', requireBoardAccess, k.getStats);
 
 // Lists
 router.post('/:boardId/lists', requireBoardAccess, validate(listSchema), k.createList);

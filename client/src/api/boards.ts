@@ -50,3 +50,8 @@ export const getActivityRequest = (boardId: string, before?: string) =>
       params: { before, limit: 20 },
     })
     .then((r) => r.data);
+
+    import type { BoardStats } from '@/types';
+
+export const getStatsRequest = (boardId: string) =>
+  api.get<BoardStats>(`/boards/${boardId}/stats`).then((r) => r.data);

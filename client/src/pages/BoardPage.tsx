@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Calendar, History, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, BarChart3, Calendar, History, Plus, Trash2, X } from 'lucide-react';
 import {
   createCardRequest,
   createListRequest,
@@ -189,6 +189,7 @@ export default function BoardPage() {
 
   return (
     <div>
+      
       <Link
         to={`/w/${data.board.workspace}`}
         className="mb-3 inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white"
@@ -196,15 +197,25 @@ export default function BoardPage() {
         <ArrowLeft className="h-4 w-4" /> Back to workspace
       </Link>
 
+
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="text-3xl font-extrabold text-white">{data.board.title}</h1>
-        <button
-          onClick={() => setActivityOpen(true)}
-          className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5"
-        >
-          <History className="h-4 w-4" /> Activity
-        </button>
+        <div className="flex gap-2">
+  <Link
+    to={`/b/${boardId}/stats`}
+    className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5"
+  >
+    <BarChart3 className="h-4 w-4" /> Analytics
+  </Link>
+  <button
+    onClick={() => setActivityOpen(true)}
+    className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5"
+  >
+    <History className="h-4 w-4" /> Activity
+  </button>
+</div>
       </div>
+      
 
       <BoardFilters
         filters={filters}

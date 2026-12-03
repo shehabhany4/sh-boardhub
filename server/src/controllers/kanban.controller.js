@@ -169,3 +169,94 @@ export const deleteCard = async (req, res) => {
   notify(req);
   res.json({ message: 'Card deleted' });
 };
+
+// الكارت "مكتمل" لو هو في عمود اسمه Done أو Completed
+const DONE_RE = /^(done|completed?)$/i;
+
+export const getStats = async (req, res) => {
+  const boardId = req.board._id;
+
+  const lists = await List.find({ board: boardId }).sort('position');
+  const doneIds = lists.filter((l) => DONE_RE.test(l.title.trim())).map((l) => l._id);
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+
+  // آخر 7 أيام (بتوقيت UTC)
+  const since = new Date();
+  since.setUTCHours(0, 0, 0, 0);
+  since.setUTCDate(since.getUTCDate() - 6);
+
+  const [cardStats, activityRaw] = await Promise.all([
+    // استعلام واحد بيطلع كل الإحصائيات مع بعض بـ $facet
+    Card.aggregate([
+      { $match: { board: boardId } },
+      {
+        $facet: {
+          total: [{ $count: 'n' }],
+          byList: [{ $group: { _id: '$list', count: { $sum: 1 } } }],
+          byPriority: [{ $group: { _id: '$priority', count: { $sum: 1 } } }],
+          overdue: [
+            { $match: { dueDate: { $lt: startOfToday }, list: { $nin: doneIds } } },
+            { $count: 'n' },
+          ],
+          completed: [{ $match: { list: { $in: doneIds } } }, { $count: 'n' }],
+          unassigned: [{ $match: { assignees: { $size: 0 } } }, { $count: 'n' }],
+          workload: [
+            { $unwind: '$assignees' },
+            { $group: { _id: '$assignees', count: { $sum: 1 } } },
+            { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
+            { $unwind: '$user' },
+            { $project: { name: '$user.name', count: 1 } },
+            { $sort: { count: -1 } },
+          ],
+        },
+      },
+    ]),
+    Activity.aggregate([
+      { $match: { board: boardId, createdAt: { $gte: since } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+  ]);
+
+  const r = cardStats[0];
+  const n = (arr) => arr[0]?.n ?? 0;
+
+  const listCounts = new Map(r.byList.map((x) => [String(x._id), x.count]));
+  const prio = { low: 0, medium: 0, high: 0 };
+  r.byPriority.forEach((x) => (prio[x._id] = x.count));
+
+  // نملا الأيام اللي مفيهاش نشاط بصفر
+  const activityMap = new Map(activityRaw.map((x) => [x._id, x.count]));
+  const activity = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(since);
+    d.setUTCDate(since.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    return { date, count: activityMap.get(date) ?? 0 };
+  });
+
+  res.json({
+    board: { _id: req.board._id, title: req.board.title, workspace: req.board.workspace },
+    totals: {
+      cards: n(r.total),
+      lists: lists.length,
+      overdue: n(r.overdue),
+      completed: n(r.completed),
+      unassigned: n(r.unassigned),
+    },
+    byList: lists.map((l) => ({
+      id: l._id,
+      title: l.title,
+      count: listCounts.get(String(l._id)) ?? 0,
+      done: doneIds.some((id) => id.equals(l._id)),
+    })),
+    byPriority: prio,
+    workload: r.workload.map((w) => ({ id: w._id, name: w.name, count: w.count })),
+    activity,
+  });
+};

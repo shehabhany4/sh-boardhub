@@ -64,3 +64,12 @@ export interface Activity {
   user: { _id: string; name: string } | null;
   createdAt: string;
 }
+
+export interface BoardStats {
+  board: { _id: string; title: string; workspace: string };
+  totals: { cards: number; lists: number; overdue: number; completed: number; unassigned: number };
+  byList: { id: string; title: string; count: number; done: boolean }[];
+  byPriority: { low: number; medium: number; high: number };
+  workload: { id: string; name: string; count: number }[];
+  activity: { date: string; count: number }[];
+}
