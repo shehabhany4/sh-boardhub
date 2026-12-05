@@ -7,6 +7,7 @@ describe('Auth', () => {
       .post('/api/auth/register')
       .send({ name: 'Ahmed', email: 'ahmed@test.com', password: '123456' });
 
+
     expect(res.status).toBe(201);
     expect(res.body.token).toBeTypeOf('string');
     expect(res.body.user.email).toBe('ahmed@test.com');
@@ -48,3 +49,4 @@ describe('Auth', () => {
     expect(res.body.user.name).toBe('Ahmed');
   });
 });
+

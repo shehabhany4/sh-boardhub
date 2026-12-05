@@ -4,13 +4,14 @@ import mongoose from 'mongoose';
 import User from './models/User.js';
 import Board from './models/Board.js';
 import Workspace from './models/Workspace.js';
+import { allowedOrigins } from './config/origins.js';
 
 let io;
 
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
-    cors: { origin: process.env.CLIENT_URL },
-  });
+  cors: { origin: allowedOrigins() },
+});
 
   // التحقق من الـ token قبل أي اتصال
   io.use(async (socket, next) => {
