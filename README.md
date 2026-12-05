@@ -1,5 +1,7 @@
 # SH-BoardHub
 
+![CI](https://github.com/shehabhany4/sh-boardhub/actions/workflows/ci.yml/badge.svg)
+
 Full-stack project management app (Kanban) built with React, TypeScript,
 Node.js, Express and MongoDB.
 
