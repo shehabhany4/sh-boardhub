@@ -35,6 +35,7 @@ import { useCardFilters } from "@/hooks/useCardFilters";
 import { isOverdue } from "@/lib/date";
 import { getSocket } from "@/lib/socket";
 import type { Card } from "@/types";
+import { POLL_MS, USE_POLLING } from '@/lib/realtime';
 
 const priorityColor: Record<Card["priority"], string> = {
   low: "bg-emerald-400",
@@ -53,9 +54,10 @@ export default function BoardPage() {
   const { filters, update, clear, activeCount, matches } = useCardFilters();
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: key,
-    queryFn: () => getBoardRequest(boardId),
-  });
+  queryKey: key,
+  queryFn: () => getBoardRequest(boardId),
+  refetchInterval: USE_POLLING ? POLL_MS : false,
+});
 
   const workspaceId = data?.board.workspace;
   const { data: wsData } = useQuery({

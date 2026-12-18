@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2, Layers, UserX, type LucideIcon 
 import { getStatsRequest } from '@/api/boards';
 import { getSocket } from '@/lib/socket';
 import type { ReactNode } from 'react';
+import { POLL_MS, USE_POLLING } from '@/lib/realtime';
 
 const PRIORITY = [
   { key: 'low', label: 'Low', color: '#34d399' },
@@ -56,9 +57,10 @@ export default function BoardStatsPage() {
   const qc = useQueryClient();
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['stats', boardId],
-    queryFn: () => getStatsRequest(boardId),
-  });
+  queryKey: ['stats', boardId],
+  queryFn: () => getStatsRequest(boardId),
+  refetchInterval: USE_POLLING ? POLL_MS * 2 : false,
+});
 
   // تحديث لحظي: أي تعديل على الـ board يعمل refetch للإحصائيات
   useEffect(() => {

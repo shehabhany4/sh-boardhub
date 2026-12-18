@@ -6,6 +6,7 @@ import { getActivityRequest } from '@/api/boards';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { timeAgo } from '@/lib/date';
+import { POLL_MS, USE_POLLING } from '@/lib/realtime';
 import type { Activity } from '@/types';
 
 const icons: Record<Activity['action'], { icon: LucideIcon; color: string }> = {
@@ -44,6 +45,7 @@ export function ActivityDrawer({ boardId, open, onClose }: Props) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: open,
+    refetchInterval: USE_POLLING && open ? POLL_MS : false,
   });
 
   const items = data?.pages.flatMap((p) => p.activities) ?? [];
