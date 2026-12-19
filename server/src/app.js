@@ -7,6 +7,7 @@ import workspaceRoutes from './routes/workspace.routes.js';
 import boardRoutes from './routes/board.routes.js';
 import { notFound, errorHandler } from './middleware/error.js';
 import { allowedOrigins } from './config/origins.js';
+import assistantRoutes from './routes/assistant.routes.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/boards', boardRoutes);
+app.use('/api/assistant', assistantRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

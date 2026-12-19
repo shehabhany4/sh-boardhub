@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Bot, Check, Send, Sparkles, X, AlertTriangle } from 'lucide-react';
 import { applyRequest, planRequest, type Plan, type StepResult } from '@/api/assistant';
 import { getErrorMessage } from '@/api/client';
+import type { TFunction } from 'i18next';
 
 type Msg =
   | { id: number; role: 'user'; text: string }
@@ -12,8 +13,7 @@ type Msg =
 
 let nextId = 1;
 
-function describeStep(s: Plan['steps'][number], t: (k: string, o?: object) => string) {
-  switch (s.type) {
+function describeStep(s: Plan['steps'][number], t: TFunction) {  switch (s.type) {
     case 'createWorkspace': return t('assistant.steps.createWorkspace', { name: s.name });
     case 'createBoard': return t('assistant.steps.createBoard', { title: s.title });
     case 'createList': return t('assistant.steps.createList', { title: s.title });
