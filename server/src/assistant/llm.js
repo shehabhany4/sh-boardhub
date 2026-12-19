@@ -57,7 +57,6 @@ export const makePlan = async (message, existingWorkspaces) => {
 
   const json = await res.json();
   const raw = json.choices?.[0]?.message?.content ?? '';
-  console.error('LLM raw:', raw.slice(0, 800)); // تشخيص مؤقت
 
   let parsed;
   try {
@@ -69,7 +68,6 @@ export const makePlan = async (message, existingWorkspaces) => {
   const result = planSchema.safeParse(parsed);
   if (!result.success) {
     // تشخيص مؤقت: بيظهر في Vercel Logs سبب رفض الخطة
-    console.error('Plan validation:', JSON.stringify(result.error.issues).slice(0, 500));
     throw new Error('The assistant returned an invalid plan');
   }
   return result.data;
