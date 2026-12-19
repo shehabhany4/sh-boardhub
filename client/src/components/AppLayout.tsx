@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { PreferenceToggles } from '@/components/PreferenceToggles';
 import { useAuthStore } from '@/store/authStore';
 import { disconnectSocket } from '@/lib/socket';
+import { AssistantChat } from '@/components/AssistantChat';
 
 export function AppLayout() {
   const { t } = useTranslation();
@@ -47,6 +48,7 @@ export function AppLayout() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <Outlet />
       </main>
+      <AssistantChat />
     </div>
   );
 }

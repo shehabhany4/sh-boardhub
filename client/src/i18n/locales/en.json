@@ -152,5 +152,25 @@
     "activity7": "Activity (last 7 days)",
     "actions": "Actions",
     "noData": "No data yet."
+  },
+  "assistant": {
+  "title": "AI Assistant",
+  "intro": "Describe what you want to organize and I'll prepare a plan for you to approve.",
+  "example": "Create a Marketing workspace with a board for the next campaign (To Do / In Progress / Done) and add sara@test.com",
+  "placeholder": "What should we set up?",
+  "plan": "Proposed plan",
+  "apply": "Apply",
+  "applying": "Applying...",
+  "cancelled": "Plan cancelled.",
+  "thinking": "Thinking...",
+  "notRegistered": "not registered yet",
+  "alreadyMember": "already a member",
+  "steps": {
+    "createWorkspace": "Create workspace \"{{name}}\"",
+    "createBoard": "Create board \"{{title}}\"",
+    "createList": "Add list \"{{title}}\"",
+    "createCard": "Add card \"{{title}}\"",
+    "addMember": "Add member {{email}}"
   }
+}
 }

@@ -156,5 +156,25 @@
     "activity7": "النشاط (آخر 7 أيام)",
     "actions": "الإجراءات",
     "noData": "لا توجد بيانات بعد."
+  },
+  "assistant": {
+  "title": "المساعد الذكي",
+  "intro": "اوصف اللي عايز تنظمه وأجهزلك خطة توافق عليها.",
+  "example": "اعمل workspace اسمه التسويق وفيه board للحملة الجاية (To Do / In Progress / Done) وضيف sara@test.com",
+  "placeholder": "نجهّز إيه؟",
+  "plan": "الخطة المقترحة",
+  "apply": "تنفيذ",
+  "applying": "جارٍ التنفيذ...",
+  "cancelled": "تم إلغاء الخطة.",
+  "thinking": "جارٍ التفكير...",
+  "notRegistered": "غير مسجّل بعد",
+  "alreadyMember": "عضو بالفعل",
+  "steps": {
+    "createWorkspace": "إنشاء مساحة عمل \"{{name}}\"",
+    "createBoard": "إنشاء لوحة \"{{title}}\"",
+    "createList": "إضافة قائمة \"{{title}}\"",
+    "createCard": "إضافة بطاقة \"{{title}}\"",
+    "addMember": "إضافة العضو {{email}}"
   }
+}
 }
