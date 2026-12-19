@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { FolderKanban, Plus, Users, AlertCircle } from 'lucide-react';
 import { createWorkspaceRequest, getWorkspacesRequest } from '@/api/workspaces';
@@ -24,12 +25,13 @@ const pickGradient = (s: string) =>
   gradients[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % gradients.length];
 
 const schema = z.object({
-  name: z.string().min(2, 'Name is too short').max(60),
+  name: z.string().min(2, 'auth.errors.nameShort').max(60),
   description: z.string().max(300).optional(),
 });
 type FormData = z.infer<typeof schema>;
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -50,7 +52,7 @@ export default function DashboardPage() {
     mutationFn: createWorkspaceRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['workspaces'] });
-      toast.success('Workspace created');
+      toast.success(t('dashboard.created'));
       setOpen(false);
       reset();
     },
@@ -62,28 +64,31 @@ export default function DashboardPage() {
     workspaces?.filter((w) => w.members.some((m) => m.user === user?.id && m.role === 'owner'))
       .length ?? 0;
 
+  const stats = [
+    { label: t('dashboard.workspaces'), value: workspaces?.length ?? 0, icon: FolderKanban },
+    { label: t('dashboard.owned'), value: ownedCount, icon: FolderKanban },
+    { label: t('dashboard.totalMembers'), value: totalMembers, icon: Users },
+  ];
+
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold text-white">
-            Hello, <span className="text-brand-gradient">{user?.name?.split(' ')[0]}</span> 👋
+            {t('dashboard.hello')}{' '}
+            <span className="text-brand-gradient">{user?.name?.split(' ')[0]}</span> 👋
           </h1>
-          <p className="mt-1 text-slate-400">Here's what's happening across your workspaces.</p>
+          <p className="mt-1 text-slate-400">{t('dashboard.subtitle')}</p>
         </div>
         <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> New workspace
+          <Plus className="h-4 w-4" /> {t('dashboard.newWorkspace')}
         </Button>
       </div>
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          { label: 'Workspaces', value: workspaces?.length ?? 0, icon: FolderKanban },
-          { label: 'Owned by you', value: ownedCount, icon: FolderKanban },
-          { label: 'Total members', value: totalMembers, icon: Users },
-        ].map(({ label, value, icon: Icon }) => (
+        {stats.map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-slate-400">{label}</p>
@@ -96,7 +101,7 @@ export default function DashboardPage() {
 
       {/* Content */}
       <section>
-        <h2 className="mb-4 text-lg font-bold text-white">Your workspaces</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{t('dashboard.yourWorkspaces')}</h2>
 
         {isLoading && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -109,10 +114,10 @@ export default function DashboardPage() {
         {isError && (
           <div className="flex flex-col items-center rounded-2xl border border-red-500/20 bg-red-500/5 p-10 text-center">
             <AlertCircle className="h-8 w-8 text-red-400" />
-            <p className="mt-3 font-semibold text-white">Couldn't load your workspaces</p>
-            <p className="text-sm text-slate-400">Check your connection and try again.</p>
+            <p className="mt-3 font-semibold text-white">{t('dashboard.loadError')}</p>
+            <p className="text-sm text-slate-400">{t('dashboard.loadErrorHint')}</p>
             <Button variant="secondary" className="mt-4" onClick={() => refetch()}>
-              Retry
+              {t('common.retry')}
             </Button>
           </div>
         )}
@@ -122,10 +127,10 @@ export default function DashboardPage() {
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient">
               <FolderKanban className="h-7 w-7 text-white" />
             </div>
-            <p className="mt-4 text-lg font-bold text-white">No workspaces yet</p>
-            <p className="text-sm text-slate-400">Create your first workspace to start organizing work.</p>
+            <p className="mt-4 text-lg font-bold text-white">{t('dashboard.emptyTitle')}</p>
+            <p className="text-sm text-slate-400">{t('dashboard.emptyHint')}</p>
             <Button className="mt-5" onClick={() => setOpen(true)}>
-              <Plus className="h-4 w-4" /> Create workspace
+              <Plus className="h-4 w-4" /> {t('dashboard.createWorkspace')}
             </Button>
           </div>
         )}
@@ -149,13 +154,12 @@ export default function DashboardPage() {
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-white">{w.name}</p>
                     <p className="flex items-center gap-1 text-xs text-slate-500">
-                      <Users className="h-3 w-3" /> {w.members.length} member
-                      {w.members.length !== 1 && 's'}
+                      <Users className="h-3 w-3" /> {t('dashboard.member', { count: w.members.length })}
                     </p>
                   </div>
                 </div>
                 <p className="mt-4 line-clamp-2 min-h-10 text-sm text-slate-400">
-                  {w.description || 'No description'}
+                  {w.description || t('common.noDescription')}
                 </p>
               </Link>
             ))}
@@ -164,25 +168,30 @@ export default function DashboardPage() {
       </section>
 
       {/* Create modal */}
-      <Modal open={open} onClose={() => setOpen(false)} title="Create workspace">
+      <Modal open={open} onClose={() => setOpen(false)} title={t('dashboard.modalTitle')}>
         <form onSubmit={handleSubmit((d) => createMutation.mutate(d))} className="space-y-4">
-          <Input label="Name" placeholder="e.g. Marketing Team" {...register('name')} error={errors.name?.message} />
+          <Input
+            label={t('dashboard.name')}
+            placeholder={t('dashboard.namePlaceholder')}
+            {...register('name')}
+            error={errors.name?.message && t(errors.name.message)}
+          />
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-300">Description (optional)</label>
+            <label className="block text-sm font-medium text-slate-300">{t('dashboard.description')}</label>
             <textarea
               rows={3}
               {...register('description')}
-              placeholder="What is this workspace for?"
+              placeholder={t('dashboard.descPlaceholder')}
               className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white
                          placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" loading={createMutation.isPending}>
-              Create
+              {t('common.create')}
             </Button>
           </div>
         </form>

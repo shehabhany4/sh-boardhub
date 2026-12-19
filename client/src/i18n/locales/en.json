@@ -1,5 +1,17 @@
 {
-  "common": { "logout": "Logout", "lightMode": "Light mode", "darkMode": "Dark mode" },
+  "common": {
+    "logout": "Logout",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "cancel": "Cancel",
+    "create": "Create",
+    "save": "Save",
+    "delete": "Delete",
+    "add": "Add",
+    "retry": "Retry",
+    "noDescription": "No description"
+  },
+  "priority": { "low": "Low", "medium": "Medium", "high": "High" },
   "auth": {
     "welcomeBack": "Welcome back",
     "signInSubtitle": "Sign in to continue to your workspaces.",
@@ -32,5 +44,113 @@
       "nameShort": "Name is too short",
       "passwordShort": "At least 6 characters"
     }
+  },
+  "dashboard": {
+    "hello": "Hello,",
+    "subtitle": "Here's what's happening across your workspaces.",
+    "newWorkspace": "New workspace",
+    "workspaces": "Workspaces",
+    "owned": "Owned by you",
+    "totalMembers": "Total members",
+    "yourWorkspaces": "Your workspaces",
+    "loadError": "Couldn't load your workspaces",
+    "loadErrorHint": "Check your connection and try again.",
+    "emptyTitle": "No workspaces yet",
+    "emptyHint": "Create your first workspace to start organizing work.",
+    "createWorkspace": "Create workspace",
+    "member_one": "{{count}} member",
+    "member_other": "{{count}} members",
+    "modalTitle": "Create workspace",
+    "name": "Name",
+    "namePlaceholder": "e.g. Marketing Team",
+    "description": "Description (optional)",
+    "descPlaceholder": "What is this workspace for?",
+    "created": "Workspace created"
+  },
+  "workspace": {
+    "all": "All workspaces",
+    "newBoard": "New board",
+    "boards": "Boards",
+    "noBoards": "No boards yet. Create your first one.",
+    "createdOn": "Created {{date}}",
+    "deleteConfirm": "Delete \"{{title}}\"?",
+    "deleteBoard": "Delete board",
+    "boardCreated": "Board created",
+    "boardDeleted": "Board deleted",
+    "memberAdded": "Member added",
+    "members": "Members",
+    "addMember": "Add member",
+    "notFound": "Workspace not found or you don't have access.",
+    "createBoardTitle": "Create board",
+    "boardPlaceholder": "e.g. Website Redesign",
+    "mustHaveAccount": "The person must already have an account.",
+    "emailPlaceholder": "member@company.com"
+  },
+  "board": {
+    "back": "Back to workspace",
+    "analytics": "Analytics",
+    "activity": "Activity",
+    "notFound": "Board not found or no access.",
+    "noMatching": "No matching cards",
+    "deleteListConfirm": "Delete list \"{{title}}\" and its cards?",
+    "listTitle": "List title",
+    "addList": "Add list",
+    "addAnotherList": "Add another list",
+    "addCard": "Add card",
+    "cardTitle": "Card title...",
+    "add": "Add"
+  },
+  "filters": {
+    "search": "Search cards...",
+    "allMembers": "All members",
+    "unassigned": "Unassigned",
+    "overdue": "Overdue",
+    "clear": "Clear",
+    "showing": "Showing {{shown}} of {{total}} cards"
+  },
+  "card": {
+    "title": "Card details",
+    "description": "Description",
+    "descPlaceholder": "Add a more detailed description...",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "assignees": "Assignees",
+    "deleteConfirm": "Delete this card?",
+    "updated": "Card updated",
+    "deleted": "Card deleted"
+  },
+  "activity": {
+    "title": "Activity",
+    "empty": "No activity yet.",
+    "loadMore": "Load more",
+    "someone": "Someone",
+    "actions": {
+      "list_created": "created list <hl>{{title}}</hl>",
+      "list_renamed": "renamed a list to <hl>{{title}}</hl>",
+      "list_deleted": "deleted list <hl>{{title}}</hl>",
+      "card_created": "added <hl>{{title}}</hl> to <bd>{{list}}</bd>",
+      "card_updated": "updated <hl>{{title}}</hl>",
+      "card_moved": "moved <hl>{{title}}</hl> from <bd>{{from}}</bd> to <bd>{{to}}</bd>",
+      "card_deleted": "deleted card <hl>{{title}}</hl>"
+    }
+  },
+  "stats": {
+    "back": "Back to board",
+    "analytics": "Analytics",
+    "loadError": "Couldn't load analytics.",
+    "totalCards": "Total cards",
+    "completed": "Completed",
+    "overdue": "Overdue",
+    "unassigned": "Unassigned",
+    "completion": "Completion",
+    "completionHint": "Cards in lists named \"Done\" or \"Completed\" count as completed.",
+    "cardsPerList": "Cards per list",
+    "cards": "Cards",
+    "priorityBreakdown": "Priority breakdown",
+    "workload": "Workload by member",
+    "assignedCards": "Assigned cards",
+    "activity7": "Activity (last 7 days)",
+    "actions": "Actions",
+    "noData": "No data yet."
   }
 }

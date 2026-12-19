@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { ArrowLeft, KanbanSquare, Plus, Trash2, UserPlus, Crown } from 'lucide-react';
 import {
@@ -16,6 +17,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 
 export default function WorkspacePage() {
+  const { t, i18n } = useTranslation();
   const { workspaceId = '' } = useParams();
   const qc = useQueryClient();
   const [boardOpen, setBoardOpen] = useState(false);
@@ -36,7 +38,7 @@ export default function WorkspacePage() {
     mutationFn: () => createBoardRequest(workspaceId, title.trim()),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['boards', workspaceId] });
-      toast.success('Board created');
+      toast.success(t('workspace.boardCreated'));
       setBoardOpen(false);
       setTitle('');
     },
@@ -47,7 +49,7 @@ export default function WorkspacePage() {
     mutationFn: (boardId: string) => deleteBoardRequest(workspaceId, boardId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['boards', workspaceId] });
-      toast.success('Board deleted');
+      toast.success(t('workspace.boardDeleted'));
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -56,7 +58,7 @@ export default function WorkspacePage() {
     mutationFn: () => addMemberRequest(workspaceId, email.trim()),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['workspace', workspaceId] });
-      toast.success('Member added');
+      toast.success(t('workspace.memberAdded'));
       setMemberOpen(false);
       setEmail('');
     },
@@ -65,7 +67,7 @@ export default function WorkspacePage() {
 
   if (wsQuery.isLoading) return <div className="h-40 animate-pulse rounded-2xl bg-white/5" />;
   if (wsQuery.isError || !wsQuery.data)
-    return <p className="text-red-400">Workspace not found or you don't have access.</p>;
+    return <p className="text-red-400">{t('workspace.notFound')}</p>;
 
   const { workspace, role } = wsQuery.data;
   const isOwner = role === 'owner';
@@ -74,15 +76,15 @@ export default function WorkspacePage() {
     <div className="space-y-8">
       <div>
         <Link to="/" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white">
-          <ArrowLeft className="h-4 w-4" /> All workspaces
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t('workspace.all')}
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-white">{workspace.name}</h1>
-            <p className="mt-1 text-slate-400">{workspace.description || 'No description'}</p>
+            <p className="mt-1 text-slate-400">{workspace.description || t('common.noDescription')}</p>
           </div>
           <Button onClick={() => setBoardOpen(true)}>
-            <Plus className="h-4 w-4" /> New board
+            <Plus className="h-4 w-4" /> {t('workspace.newBoard')}
           </Button>
         </div>
       </div>
@@ -90,11 +92,11 @@ export default function WorkspacePage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
         {/* Boards */}
         <section>
-          <h2 className="mb-4 text-lg font-bold text-white">Boards</h2>
+          <h2 className="mb-4 text-lg font-bold text-white">{t('workspace.boards')}</h2>
           {boardsQuery.isLoading && <div className="h-28 animate-pulse rounded-2xl bg-white/5" />}
           {boardsQuery.data?.length === 0 && (
             <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-400">
-              No boards yet. Create your first one.
+              {t('workspace.noBoards')}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -110,15 +112,19 @@ export default function WorkspacePage() {
                   </div>
                   <p className="font-semibold text-white">{b.title}</p>
                   <p className="text-xs text-slate-500">
-                    Created {new Date(b.createdAt).toLocaleDateString()}
+                    {t('workspace.createdOn', {
+                      date: new Date(b.createdAt).toLocaleDateString(i18n.language),
+                    })}
                   </p>
                 </Link>
                 {isOwner && (
                   <button
-                    onClick={() => confirm(`Delete "${b.title}"?`) && deleteBoard.mutate(b._id)}
-                    className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 opacity-0 transition
+                    onClick={() =>
+                      confirm(t('workspace.deleteConfirm', { title: b.title })) && deleteBoard.mutate(b._id)
+                    }
+                    className="absolute end-3 top-3 rounded-lg p-1.5 text-slate-500 opacity-0 transition
                                hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
-                    title="Delete board"
+                    title={t('workspace.deleteBoard')}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -131,12 +137,12 @@ export default function WorkspacePage() {
         {/* Members */}
         <aside>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-white">Members</h2>
+            <h2 className="text-lg font-bold text-white">{t('workspace.members')}</h2>
             {isOwner && (
               <button
                 onClick={() => setMemberOpen(true)}
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
-                title="Add member"
+                title={t('workspace.addMember')}
               >
                 <UserPlus className="h-5 w-5" />
               </button>
@@ -148,7 +154,9 @@ export default function WorkspacePage() {
                 <Avatar name={m.user.name} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-white">{m.user.name}</p>
-                  <p className="truncate text-xs text-slate-500">{m.user.email}</p>
+                  <p className="truncate text-xs text-slate-500" dir="ltr">
+                    {m.user.email}
+                  </p>
                 </div>
                 {m.role === 'owner' && <Crown className="h-4 w-4 text-amber-400" />}
               </li>
@@ -157,7 +165,7 @@ export default function WorkspacePage() {
         </aside>
       </div>
 
-      <Modal open={boardOpen} onClose={() => setBoardOpen(false)} title="Create board">
+      <Modal open={boardOpen} onClose={() => setBoardOpen(false)} title={t('workspace.createBoardTitle')}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -169,18 +177,22 @@ export default function WorkspacePage() {
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Website Redesign"
+            placeholder={t('workspace.boardPlaceholder')}
             className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white
                        placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
           />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setBoardOpen(false)}>Cancel</Button>
-            <Button type="submit" loading={createBoard.isPending}>Create</Button>
+            <Button type="button" variant="ghost" onClick={() => setBoardOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" loading={createBoard.isPending}>
+              {t('common.create')}
+            </Button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={memberOpen} onClose={() => setMemberOpen(false)} title="Add member">
+      <Modal open={memberOpen} onClose={() => setMemberOpen(false)} title={t('workspace.addMember')}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -188,19 +200,24 @@ export default function WorkspacePage() {
           }}
           className="space-y-4"
         >
-          <p className="text-sm text-slate-400">The person must already have an account.</p>
+          <p className="text-sm text-slate-400">{t('workspace.mustHaveAccount')}</p>
           <input
             autoFocus
             type="email"
+            dir="ltr"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="member@company.com"
+            placeholder={t('workspace.emailPlaceholder')}
             className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white
                        placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
           />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setMemberOpen(false)}>Cancel</Button>
-            <Button type="submit" loading={addMember.isPending}>Add</Button>
+            <Button type="button" variant="ghost" onClick={() => setMemberOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" loading={addMember.isPending}>
+              {t('common.add')}
+            </Button>
           </div>
         </form>
       </Modal>
