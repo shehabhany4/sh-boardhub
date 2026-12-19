@@ -1,0 +1,36 @@
+{
+  "common": { "logout": "تسجيل الخروج", "lightMode": "الوضع الفاتح", "darkMode": "الوضع الداكن" },
+  "auth": {
+    "welcomeBack": "أهلاً بعودتك",
+    "signInSubtitle": "سجّل الدخول لتتابع مساحات عملك.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signIn": "تسجيل الدخول",
+    "noAccount": "ليس لديك حساب؟",
+    "register": "إنشاء حساب",
+    "createTitle": "أنشئ حسابك",
+    "createSubtitle": "ابدأ بتنظيم عمل فريقك في دقائق.",
+    "name": "الاسم",
+    "namePlaceholder": "اسمك",
+    "passwordPlaceholder": "6 أحرف على الأقل",
+    "createAccount": "إنشاء الحساب",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "signInLink": "سجّل الدخول",
+    "toastWelcome": "أهلاً بعودتك يا {{name}}",
+    "toastCreated": "تم إنشاء الحساب",
+    "taglineStart": "خطّط وتابع وأنجز",
+    "taglineHighlight": "معاً.",
+    "features": {
+      "kanban": "لوحات كانبان بالسحب والإفلات",
+      "teams": "فرق بصلاحيات حسب الدور",
+      "realtime": "تعاون لحظي",
+      "secure": "مصادقة آمنة بـ JWT"
+    },
+    "errors": {
+      "email": "بريد إلكتروني غير صالح",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "nameShort": "الاسم قصير جداً",
+      "passwordShort": "6 أحرف على الأقل"
+    }
+  }
+}

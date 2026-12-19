@@ -1,11 +1,14 @@
 import { Link, Outlet } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/Logo';
 import { Avatar } from '@/components/ui/Avatar';
+import { PreferenceToggles } from '@/components/PreferenceToggles';
 import { useAuthStore } from '@/store/authStore';
 import { disconnectSocket } from '@/lib/socket';
 
 export function AppLayout() {
+  const { t } = useTranslation();
   const { user, logout } = useAuthStore();
 
   const handleLogout = () => {
@@ -22,6 +25,7 @@ export function AppLayout() {
           </Link>
 
           <div className="flex items-center gap-3">
+            <PreferenceToggles />
             <div className="hidden items-center gap-2.5 sm:flex">
               <Avatar name={user?.name ?? '?'} />
               <div className="leading-tight">
@@ -31,10 +35,10 @@ export function AppLayout() {
             </div>
             <button
               onClick={handleLogout}
-              title="Logout"
+              title={t('common.logout')}
               className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
             >
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-5 w-5 rtl:rotate-180" />
             </button>
           </div>
         </div>

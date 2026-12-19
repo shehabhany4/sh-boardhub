@@ -1,0 +1,36 @@
+{
+  "common": { "logout": "Logout", "lightMode": "Light mode", "darkMode": "Dark mode" },
+  "auth": {
+    "welcomeBack": "Welcome back",
+    "signInSubtitle": "Sign in to continue to your workspaces.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "noAccount": "No account?",
+    "register": "Register",
+    "createTitle": "Create your account",
+    "createSubtitle": "Start organizing your team's work in minutes.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "passwordPlaceholder": "At least 6 characters",
+    "createAccount": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "toastWelcome": "Welcome back, {{name}}",
+    "toastCreated": "Account created",
+    "taglineStart": "Plan, track and ship",
+    "taglineHighlight": "together.",
+    "features": {
+      "kanban": "Drag & drop Kanban boards",
+      "teams": "Teams with role-based permissions",
+      "realtime": "Real-time collaboration",
+      "secure": "Secure JWT authentication"
+    },
+    "errors": {
+      "email": "Invalid email",
+      "passwordRequired": "Password is required",
+      "nameShort": "Name is too short",
+      "passwordShort": "At least 6 characters"
+    }
+  }
+}
